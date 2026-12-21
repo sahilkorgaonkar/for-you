@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okay don't laugh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: rgb(16, 20, 38);
+    --cream: #fff1d6;
+    --glow: #ffc861;
+    --ember: #ef7f4d;
+    --unlit: #39405c;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: "Baloo 2", system-ui, sans-serif;
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  html.dark-room, html.dark-room body { overflow: hidden; }
+  html.dark-room main { visibility: hidden; }
+
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  header, main { position: relative; z-index: 1; }
+
+  h1, h2 {
+    font-weight: 700;
+    font-size: clamp(2.1rem, 1.3rem + 4vw, 4.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p { max-width: 32em; text-wrap: pretty; }
+  strong { color: var(--glow); font-weight: 700; }
+
+  /* ---------- The lamp ---------- */
+  .room {
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 1.5rem 11vh;
+    text-align: center;
+  }
+  .lamp {
+    position: absolute;
+    top: 0; left: 50%;
+    width: 180px; height: 34vh;
+    margin-left: -90px;
+    transform-origin: top center;
+    z-index: 2;
+  }
+  .lamp.swing { animation: swing 2.6s ease-out; }
+  @keyframes swing {
+    0%, 100% { transform: rotate(0); }
+    15% { transform: rotate(5deg); }
+    35% { transform: rotate(-3.5deg); }
+    55% { transform: rotate(2deg); }
+    75% { transform: rotate(-1deg); }
+  }
+  .wire {
+    position: absolute;
+    top: 0; left: 50%;
+    width: 3px; height: calc(100% - 80px);
+    margin-left: -1.5px;
+    background: #4a5170;
+  }
+  .shade {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 180px; height: 84px;
+    background: #4b5272;
+    border-radius: 90px 90px 8px 8px;
+    transition: background .4s;
+  }
+  .bulb {
+    position: absolute;
+    bottom: -16px; left: 50%;
+    width: 44px; height: 32px;
+    margin-left: -22px;
+    border-radius: 0 0 22px 22px;
+    background: #2b3150;
+    transition: background .2s, box-shadow .4s;
+  }
+  .beam {
+    position: absolute;
+    top: 34vh; left: 50%;
+    width: 1300px; height: 80vh;
+    margin-left: -650px;
+    background: linear-gradient(rgba(255, 200, 97, .42), rgba(255, 200, 97, 0) 92%);
+    clip-path: polygon(43.5% 0, 56.5% 0, 100% 100%, 0 100%);
+    opacity: 0;
+    transition: opacity .4s;
+  }
+  .lit .shade { background: #e5703a; }
+  .lit .bulb { background: #fff3cf; box-shadow: 0 0 60px 22px rgba(255, 200, 97, .65); }
+  .lit .beam { opacity: 1; animation: warm-on .9s ease-out; }
+  @keyframes warm-on { 0% { opacity: 0; } 25% { opacity: .8; } 45% { opacity: .35; } 100% { opacity: 1; } }
+
+  .cord {
+    position: absolute;
+    top: 100%; left: 122px;
+    width: 48px; height: 112px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: transform .18s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cord::before {
+    content: "";
+    position: absolute;
+    top: -14px; left: 23px;
+    width: 2px; height: 96px;
+    background: var(--cream);
+    opacity: .75;
+  }
+  .cord::after {
+    content: "";
+    position: absolute;
+    top: 80px; left: 15px;
+    width: 18px; height: 24px;
+    border-radius: 9px;
+    background: var(--glow);
+    box-shadow: 0 0 18px 3px rgba(255, 200, 97, .45);
+  }
+  .room:not(.lit) .cord { animation: tug 2.4s ease-in-out infinite; }
+  @keyframes tug { 0%, 55%, 100% { translate: 0 0; } 70% { translate: 0 9px; } 82% { translate: 0 0; } 90% { translate: 0 4px; } }
+  .cord:active { transform: translateY(14px); }
+  .cord:focus-visible { outline: 3px solid var(--glow); outline-offset: 4px; border-radius: 10px; }
+
+  .room h1 { position: relative; z-index: 1; max-width: 13em; }
+  .hint { position: relative; z-index: 1; margin-top: 1rem; min-height: 1.5em; }
+  .lit .hint { animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(8px); } }
+
+  /* ---------- Entrances ---------- */
+  .js .w {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(.7em) rotate(5deg);
+    transform-origin: left bottom;
+    transition: opacity .3s, transform .3s;
+  }
+  .js .in .w, .js .lit .w {
+    opacity: 1;
+    transform: none;
+    transition: opacity .7s, transform .9s var(--ease);
+    transition-delay: calc(var(--i) * 75ms + .15s);
+  }
+  .js .fade { opacity: 0; transform: translateY(26px); transition: opacity .9s, transform 1.1s var(--ease); }
+  .js .in .fade { opacity: 1; transform: none; transition-delay: .7s; }
+  .js .in .fade ~ .fade { transition-delay: 1.1s; }
+
+  /* ---------- The message ---------- */
+  section {
+    min-height: 100vh;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14vh 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.6rem;
+  }
+
+  /* Two strangers who end up side by side */
+  .path { position: relative; height: 56px; }
+  .path::before {
+    content: "";
+    position: absolute;
+    top: 27px; left: 0; right: 0;
+    border-top: 3px dotted rgba(255, 241, 214, .35);
+  }
+  .path i {
+    position: absolute;
+    top: 6px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    transition: left 2.8s cubic-bezier(.6, 0, .2, 1) .6s, box-shadow 1s;
+  }
+  .path .me  { left: 0; background: var(--ember); }
+  .path .you { left: calc(100% - 44px); background: var(--glow); }
+  .in .path .me  { left: calc(50% - 42px); }
+  .in .path .you { left: calc(50% - 2px); }
+  .path.met .me  { box-shadow: 0 0 40px 10px rgba(239, 127, 77, .55); }
+  .path.met .you { box-shadow: 0 0 40px 10px rgba(255, 200, 97, .55); }
+
+  /* Rows of lights */
+  .lights { display: flex; justify-content: space-between; max-width: 620px; width: 100%; padding: 1rem 0; }
+  .lights i {
+    width: clamp(22px, 6vw, 38px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--glow);
+    box-shadow: 0 0 26px 5px rgba(255, 200, 97, .5);
+    transition: background .5s, box-shadow .5s, transform .6s;
+    transition-delay: calc(var(--n) * .4s + .8s);
+  }
+  .in .leaving i:not(.stayed) { background: var(--unlit); box-shadow: none; transform: translateY(8px) scale(.8); }
+  .in .leaving .stayed { transform: scale(1.3); animation: breathe 3s ease-in-out 4s infinite; }
+  @keyframes breathe { 50% { box-shadow: 0 0 64px 26px rgba(255, 200, 97, .7); } }
+  .js .returning i { background: var(--unlit); box-shadow: none; }
+  .js .in .returning i { background: var(--glow); box-shadow: 0 0 30px 8px rgba(255, 200, 97, .6); }
+
+  .lampword { animation: lampword 3s ease-in-out infinite; }
+  @keyframes lampword { 50% { text-shadow: 0 0 22px rgba(255, 200, 97, .9); } }
+
+  /* Always, always, always */
+  .always { list-style: none; }
+  .always li {
+    position: relative;
+    font-weight: 700;
+    font-size: clamp(1.7rem, 1.1rem + 3vw, 3.2rem);
+    line-height: 1.25;
+    padding: .55rem 0;
+  }
+  .always li::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--glow);
+    transform-origin: left;
+  }
+  .js .always li { opacity: 0; transform: translateX(-36px); transition: opacity .8s, transform 1s var(--ease); }
+  .js .always li::after { transform: scaleX(0); transition: transform 1.2s var(--ease); }
+  .js .in .always li { opacity: 1; transform: none; transition-delay: calc(var(--i) * .55s + .4s); }
+  .js .in .always li::after { transform: none; transition-delay: calc(var(--i) * .55s + .7s); }
+
+  /* One message */
+  .bubble {
+    position: relative;
+    align-self: flex-start;
+    padding: 1rem 1.6rem;
+    border-radius: 28px 28px 28px 6px;
+    background: var(--glow);
+    color: #2a1a2e;
+    font-weight: 700;
+  }
+  .js .bubble .text { opacity: 0; transition: opacity .5s; }
+  .js .in .bubble .text { opacity: 1; transition-delay: 3.2s; }
+  .dots { position: absolute; left: 1.6rem; top: 50%; margin-top: -5px; display: none; gap: 8px; transition: opacity .3s; }
+  .js .dots { display: flex; }
+  .in .dots { opacity: 0; transition-delay: 2.9s; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a1a2e; animation: typing 1s ease-in-out infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; }
+  .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes typing { 40% { transform: translateY(-7px); } 80% { transform: none; } }
+
+  /* The ending */
+  .last { align-items: center; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .last h2, .last p { text-shadow: 0 2px 16px rgba(60, 20, 20, .8); }
+  .last p:empty { display: none; }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 600px) {
+    section { min-height: 85vh; min-height: 85svh; padding: 5rem 1.25rem; gap: 1.3rem; }
+    .last { min-height: 100vh; min-height: 100svh; }
+    .room { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+  /* Phone held sideways */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .room { justify-content: center; align-items: flex-start; text-align: left; padding: 0 5vw 0 44vw; }
+    .room h1 { font-size: 2rem; }
+    .lamp, .beam { left: 22%; }
+    section { min-height: 0; padding: 4rem 2rem; }
+  }
+  /* ---------- Computers ---------- */
+  @media (min-width: 1000px) {
+    section { max-width: 1200px; padding-left: 3rem; padding-right: 3rem; }
+    section:nth-of-type(-n+2) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 5rem;
+      align-content: center;
+    }
+    section:nth-of-type(-n+2) > * { grid-column: 2; }
+    section:nth-of-type(-n+2) > h2 { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+  }
+  @media (min-width: 1000px) and (min-height: 800px) {
+    .lamp { scale: 1.25; }
+    .beam { top: 42.5vh; }
+  }
+  @media (hover: hover) {
+    .cord:hover { transform: translateY(5px); }
+    .cord:active { transform: translateY(14px); }
+  }
+  /* For people who switch animations off on their device */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    #tap { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="room lit" id="room">
+  <div class="beam"></div>
+  <div class="lamp" id="lamp">
+    <div class="wire"></div>
+    <div class="bulb" id="bulb"></div>
+    <div class="shade"></div>
+    <button class="cord" id="cord" aria-label="Pull the cord to switch on the lamp"></button>
+  </div>
+  <h1>Okay don't laugh, <span class="words">but I really need to say thank you</span></h1>
+  <p class="hint" id="hint" aria-live="polite">Scroll down</p>
+</header>
+
+<main>
+  <section>
+    <h2 class="words">Thank you for being the most unexpected friend ever.</h2>
+    <div class="path" id="path" aria-hidden="true"><i class="me"></i><i class="you"></i></div>
+    <p class="fade">In FY we didn't even know each other, and now it's final year, last sem, and <strong>you're the best friend of my life.</strong></p>
+    <p class="fade">I'm so grateful it was you.</p>
+  </section>
+
+  <section>
+    <h2 class="words">Thank you for being there when no one else was.</h2>
+    <div class="lights leaving" aria-hidden="true">
+      <i style="--n:0"></i><i style="--n:3"></i><i style="--n:1"></i><i style="--n:5"></i><i class="stayed" style="--n:6"></i><i style="--n:2"></i><i style="--n:4"></i>
+    </div>
+    <p class="fade">Everyone left and <strong>you just stayed.</strong></p>
+    <p class="fade">Things were pretty dark for me, and <strong class="lampword">you were the lamp</strong> in all of it. I'll never forget that.</p>
+  </section>
+
+  <section>
+    <p class="fade">Thank you for</p>
+    <ul class="always">
+      <li style="--i:0">always including me,</li>
+      <li style="--i:1">always supporting me,</li>
+      <li style="--i:2">and always listening to all my rants.</li>
+    </ul>
+    <p class="fade">And thank you for all the good moments, every single one with you was special, yaar.</p>
+  </section>
+
+  <section>
+    <p class="fade">I don't say it enough, but I'm really lucky to have you.</p>
+    <h2 class="words">So whenever you need me, I'm always there.</h2>
+    <p class="bubble fade">
+      <span class="text">One message and one day away, that's it.</span>
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </p>
+  </section>
+
+  <section class="last" id="last">
+    <div class="lights returning" aria-hidden="true">
+      <i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i>
+    </div>
+    <h2 class="words">Thank you for everything, Saniya 💙🫂.</h2>
+    <p class="fade" id="signoff"></p>
+    <p class="fade" id="tap">Tap anywhere to send up a lantern</p>
+  </section>
+</main>
+
+<script>
+  // Optional: put your name between the quotes to sign it, e.g. "Riya"
+  const YOUR_NAME = "";
+
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const room = $("room"), lamp = $("lamp"), hint = $("hint"), last = $("last");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  $("signoff").textContent = YOUR_NAME;
+
+  // Split headings into words so they can arrive one at a time
+  document.querySelectorAll(".words").forEach(el => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.textContent = "";
+    words.forEach((word, i) => {
+      const span = document.createElement("span");
+      span.className = "w";
+      span.style.setProperty("--i", i);
+      span.textContent = word;
+      el.append(span, " ");
+    });
+  });
+
+  // Start in the dark
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+  root.classList.add("js", "dark-room");
+  room.classList.remove("lit");
+  hint.textContent = "Pull the cord";
+
+  /* ---------- Sky: stars, fireflies, sparks, lanterns ---------- */
+  const canvas = $("sky"), ctx = canvas.getContext("2d");
+  let W, H, progress = 0, lit = false, ending = false, fireflyGlow = 0, nextLantern = 0;
+  let stars = [], fireflies = [], sparks = [], lanterns = [];
+
+  // One soft glow, drawn once and reused
+  const glow = document.createElement("canvas");
+  glow.width = glow.height = 64;
+  const g = glow.getContext("2d");
+  const soft = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  soft.addColorStop(0, "rgba(255,225,150,1)");
+  soft.addColorStop(.25, "rgba(255,200,97,.5)");
+  soft.addColorStop(1, "rgba(255,200,97,0)");
+  g.fillStyle = soft;
+  g.fillRect(0, 0, 64, 64);
+
+  function drawGlow(x, y, size, alpha) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.drawImage(glow, x - size / 2, y - size / 2, size, size);
+  }
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const widthChanged = W !== innerWidth;
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (widthChanged) {
+      stars = Array.from({ length: Math.min(160, Math.round(W * H / 7000)) }, () =>
+        ({ x: Math.random(), y: Math.random(), r: rand(.5, 1.7), p: rand(0, 6.3), s: rand(.5, 1.8) }));
+      fireflies = Array.from({ length: W < 600 ? 16 : 30 }, () =>
+        ({ x: rand(0, W), y: rand(0, H), p: rand(0, 6.3), s: rand(.4, 1), size: rand(12, 30) }));
+    }
+    if (calm) draw(0, 0);
+  }
+
+  function burst(x, y, count) {
+    if (calm) return;
+    for (let i = 0; i < count; i++) {
+      const a = rand(0, Math.PI * 2), v = rand(40, 260);
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, size: rand(8, 22) });
+    }
+  }
+
+  function launch(x, y) {
+    if (calm || lanterns.length > 30) return;
+    lanterns.push({ x, y, s: rand(13, 26), v: rand(32, 65), p: rand(0, 6.3), age: 0 });
+  }
+
+  function drawLantern(l) {
+    const s = l.s, alpha = Math.min(1, l.age * 2) * .85;
+    drawGlow(l.x, l.y, s * 6, alpha * .6);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(l.x, l.y);
+    ctx.rotate(Math.sin(l.age + l.p) * .09);
+    const paper = ctx.createLinearGradient(0, -s, 0, s);
+    paper.addColorStop(0, "#e5703a");
+    paper.addColorStop(1, "#ffdf94");
+    ctx.fillStyle = paper;
+    ctx.beginPath();
+    ctx.moveTo(-s * .55, s);
+    ctx.quadraticCurveTo(-s * 1.05, -s * .3, -s * .6, -s);
+    ctx.quadraticCurveTo(0, -s * 1.35, s * .6, -s);
+    ctx.quadraticCurveTo(s * 1.05, -s * .3, s * .55, s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw(t, dt) {
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = "#fff1d6";
+    for (const s of stars) {
+      ctx.globalAlpha = (.5 + .4 * Math.sin(t * s.s + s.p)) * (1 - progress * .8);
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, 6.3);
+      ctx.fill();
+    }
+
+    fireflyGlow += ((lit ? 1 : 0) - fireflyGlow) * Math.min(1, dt * 1.5);
+    for (const f of fireflies) {
+      f.x += Math.sin(t * f.s + f.p) * 16 * dt;
+      f.y -= f.s * 14 * dt;
+      if (f.y < -20) { f.y = H + 20; f.x = rand(0, W); }
+      drawGlow(f.x, f.y, f.size, fireflyGlow * (.35 + .3 * Math.sin(t * 1.4 * f.s + f.p)));
+    }
+
+    if (ending && !calm && t > nextLantern) {
+      const edge = rand(.04, .24);
+      launch(W * (Math.random() < .5 ? edge : 1 - edge), H + 30);
+      nextLantern = t + rand(.5, 1.2);
+    }
+    lanterns = lanterns.filter(l => l.y > -80);
+    for (const l of lanterns) {
+      l.age += dt;
+      l.y -= l.v * dt;
+      l.x += Math.sin(l.age * .8 + l.p) * 9 * dt;
+      drawLantern(l);
+    }
+
+    sparks = sparks.filter(p => p.life > 0);
+    for (const p of sparks) {
+      p.life -= dt * .7;
+      p.vx *= 1 - 1.6 * dt;
+      p.vy = p.vy * (1 - 1.6 * dt) + 30 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      drawGlow(p.x, p.y, p.size, p.life);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  let before = 0;
+  function loop(ms) {
+    const dt = Math.min((ms - before) / 1000, .05);
+    before = ms;
+    draw(ms / 1000, dt);
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- Things that happen ---------- */
+  const centre = el => {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+
+  $("cord").addEventListener("click", () => {
+    lit = room.classList.toggle("lit");
+    root.classList.toggle("dark-room", !lit);
+    hint.textContent = lit ? "Scroll down" : "Pull the cord";
+    if (lit) burst(...centre($("bulb")), 45);
+    lamp.classList.remove("swing");
+    void lamp.offsetWidth; // restarts the swing
+    lamp.classList.add("swing");
+  });
+
+  // Sparks when the two circles meet
+  $("path").querySelector(".me").addEventListener("transitionend", e => {
+    if (e.propertyName !== "left" || $("path").classList.contains("met")) return;
+    $("path").classList.add("met");
+    burst(...centre($("path")), 50);
+  });
+
+  last.addEventListener("click", e => launch(e.clientX, e.clientY));
+
+  // Play each section when it scrolls into view
+  const watcher = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add("in");
+      if (entry.target === last) ending = entry.isIntersecting;
+    });
+  }, { rootMargin: "0px 0px -35% 0px" });
+  document.querySelectorAll("section").forEach(s => watcher.observe(s));
+
+  // Night slowly warms up as you scroll
+  const colours = [[16, 20, 38], [30, 24, 52], [66, 30, 58], [104, 40, 52], [134, 58, 40]];
+  function warmUp() {
+    const max = root.scrollHeight - innerHeight;
+    progress = Math.min(Math.max(scrollY / max || 0, 0), 1);
+    const pos = progress * (colours.length - 1);
+    const i = Math.min(Math.floor(pos), colours.length - 2);
+    const mix = colours[i].map((c, k) => Math.round(c + (colours[i + 1][k] - c) * (pos - i)));
+    root.style.setProperty("--bg", `rgb(${mix.join(",")})`);
+  }
+  addEventListener("scroll", warmUp, { passive: true });
+  addEventListener("resize", () => { resize(); warmUp(); });
+
+  resize();
+  warmUp();
+  if (!calm) requestAnimationFrame(loop);
+</script>
+</body>
+</html>
